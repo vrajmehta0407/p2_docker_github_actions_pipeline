@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shipyard</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=DM+Sans:wght@400;600;700&display=swap">
+<style>:root{--a:#1D3CFF;--b:#FFE8A3;--x:#FF3D9A;--ink:#0B1033;--bg:#FFFDF5;--a2:#D6DDFF;--b2:#FFF4D1}
+*{box-sizing:border-box;margin:0}body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:0 20px 60px}
+header{position:sticky;top:0;background:var(--bg);padding:16px 0 10px;z-index:5}
+.row{display:flex;gap:12px;align-items:center;max-width:1300px;margin:auto;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--x);display:grid;place-items:center;color:#fff;font-weight:800}
+.search{flex:1;min-width:200px;border:0;border-radius:999px;padding:13px 20px;background:var(--b);font:inherit;color:var(--ink)}
+.search:focus,.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--x);outline-offset:2px}
+.chips{max-width:1300px;margin:12px auto 0;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{border:0;border-radius:999px;padding:9px 18px;background:var(--b);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--a);color:#fff}
+.board{max-width:1300px;margin:18px auto;columns:4 270px;column-gap:16px}
+.pin{break-inside:avoid;margin:0 0 16px;border-radius:28px;padding:22px;min-height:var(--h);overflow:hidden}
+.pin small{font-weight:600;opacity:.7;font-size:.8rem}.pin h3{font-size:1.35rem;line-height:1.15;margin:6px 0 12px}
+.pin p,.pin li{font-size:.93rem;line-height:1.5}.pin ul{padding-left:18px}
+.A{background:var(--a);color:#fff}.B{background:var(--b)}.A2{background:var(--a2)}.B2{background:var(--b2)}.X{background:var(--x);color:#fff}
+.hero h3{font-size:2.2rem}
+.btn{border:0;border-radius:999px;padding:11px 20px;background:var(--x);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:12px}
+.A .btn,.X .btn{background:var(--bg);color:var(--ink)}
+input.f{width:100%;border:0;border-radius:14px;padding:10px 12px;margin:4px 0;font:inherit;background:#fff;color:#111}
+code,pre{font-family:ui-monospace,monospace;font-size:.78rem}pre{background:rgba(0,0,0,.18);padding:12px;border-radius:14px;overflow-x:auto;color:inherit}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px}.bars i{flex:1;background:var(--x);border-radius:8px 8px 0 0}.A .bars i,.X .bars i{background:var(--bg)}
+.ok{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--x);color:#fff;font-size:.75rem;font-weight:700}
+.run{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.12);font-size:.9rem}
+.out{font-weight:800;font-size:1.8rem;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.pin{transition:transform .2s}.pin:hover{transform:translateY(-4px)}}
+@media(prefers-color-scheme:dark){:root{--bg:#101014;--ink:#f3f1ee;--b:#24242c;--b2:#2e2c38}.B,.B2{color:var(--ink)}}</style></head><body>
+<header><div class="row"><div class="logo">S</div><input class="search" id="q" placeholder="Search runs, images, secrets" aria-label="Search"><button class="btn" style="margin:0" onclick="alert('Run workflow')">Run workflow</button></div>
+<nav class="chips"><button class="chip on" data-f="all">all</button><button class="chip" data-f="pipeline">pipeline</button><button class="chip" data-f="docker">docker</button><button class="chip" data-f="aws">aws</button><button class="chip" data-f="safety">safety</button></nav></header><main class="board" id="b"><article class="pin A hero" data-tag="pipeline" style="--h:260px"><small>CI/CD pipeline</small><h3>Push to main. Live in four minutes.</h3><p>GitHub Actions builds a Docker image, pushes it to ECR and restarts it on EC2 over the AWS CLI.</p><button class="btn rr">Run workflow</button></article><article class="pin B" data-tag="pipeline" style="--h:0px"><small>Stages</small><h3>Four gates</h3><ul><li><b>Test</b> · pytest + lint</li><li><b>Build</b> · docker build</li><li><b>Push</b> · tag with commit SHA</li><li><b>Deploy</b> · pull and run on EC2</li></ul></article><article class="pin X" data-tag="pipeline" style="--h:0px"><small>Last 10 deploy times (s)</small><h3>214 s</h3><div class="bars"><i style="height:70%"></i><i style="height:65%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:58%"></i><i style="height:50%"></i><i style="height:48%"></i><i style="height:45%"></i></div></article><article class="pin A2" data-tag="docker" style="--h:0px"><small>Dockerfile</small><h3>Small and cached</h3><pre>FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["uvicorn","main:app","--host","0.0.0.0"]</pre></article><article class="pin B2" data-tag="pipeline" style="--h:0px"><small>Recent runs</small><h3>Run history</h3><div class="run"><span>#42 main</span><span class="ok">passed</span></div><div class="run"><span>#41 fix-env</span><span class="ok">passed</span></div><div class="run"><span>#40 main</span><span>failed at test</span></div></article><article class="pin B" data-tag="aws" style="--h:0px"><small>AWS</small><h3>ECR to EC2</h3><p>An IAM role scoped to ECR push and SSM send-command. No long-lived keys on the server.</p></article><article class="pin A" data-tag="safety" style="--h:210px"><small>Secrets</small><h3>Nothing sensitive in the repo</h3><ul><li>AWS_ACCOUNT_ID</li><li>AWS_ROLE_ARN (OIDC)</li><li>EC2_INSTANCE_ID</li></ul></article><article class="pin X" data-tag="safety" style="--h:0px"><small>Rollback</small><h3>One command back</h3><p>Every image is tagged with its commit SHA. Redeploy the previous tag to roll back.</p><button class="btn rr">Roll back</button></article><article class="pin B2" data-tag="docker" style="--h:0px"><small>ECR tags</small><h3>Latest images</h3><pre>a91f3c2  (current)
+7be20d4
+3c8a115</pre></article><article class="pin A2" data-tag="pipeline" style="--h:0px"><small>Workflow trigger</small><h3>deploy.yml</h3><pre>on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest</pre></article></main>
+<script>const q=document.getElementById('q'),ps=[...document.querySelectorAll('.pin')];let f='all';
+function ap(){ps.forEach(e=>e.style.display=(f=='all'||e.dataset.tag==f)&&e.textContent.toLowerCase().includes(q.value.toLowerCase())?'':'none')}
+q.oninput=ap;document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{document.querySelector('.chip.on').classList.remove('on');c.classList.add('on');f=c.dataset.f;ap()});
+document.querySelectorAll('.rr').forEach(b=>b.onclick=()=>{b.textContent='Queued…';setTimeout(()=>b.textContent='Run again',1200)})</script></body></html>

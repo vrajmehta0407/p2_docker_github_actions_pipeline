@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shipyard · Docker + GitHub Actions Control Plane</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=DM+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <a href="/" class="brand-link" data-nav="/">
+          <div class="logo" aria-hidden="true">S</div>
+          <div>
+            <span class="brand-title">Shipyard</span>
+            <span class="brand-sub" id="header-sub">EC2 active: loading...</span>
+          </div>
+        </a>
+        <div class="search-wrap">
+          <input class="search" id="global-search" placeholder="Search runs, images, secrets, runbooks..." aria-label="Global search">
+        </div>
+        <div class="header-actions">
+          <button class="btn butter sm" id="theme-toggle" type="button" title="Toggle light or dark theme">Theme</button>
+          <button class="btn ghost sm" id="freeze-btn" type="button">Freeze deploys</button>
+          <button class="btn" id="open-run-modal" type="button">Run workflow</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary pages">
+        <a href="/" class="nav-tab" data-nav="/">Board</a>
+        <a href="/pipelines" class="nav-tab" data-nav="/pipelines">Pipelines</a>
+        <a href="/images" class="nav-tab" data-nav="/images">ECR Images</a>
+        <a href="/infrastructure" class="nav-tab" data-nav="/infrastructure">EC2 &amp; SSM</a>
+        <a href="/security" class="nav-tab" data-nav="/security">Security &amp; OIDC</a>
+        <a href="/analytics" class="nav-tab" data-nav="/analytics">DORA Analytics</a>
+        <a href="/tools" class="nav-tab" data-nav="/tools">Config Studio</a>
+        <a href="/docs-hub" class="nav-tab" data-nav="/docs-hub">Docs &amp; Runbooks</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="freeze-banner-slot"></div>
+  <main class="container" id="app-root">
+    <div class="card"><p>Loading Shipyard control plane...</p></div>
+  </main>
+
+  <!-- Run Workflow Modal -->
+  <div class="modal-backdrop" id="run-modal" role="dialog" aria-modal="true" aria-labelledby="run-modal-title">
+    <div class="modal">
+      <div class="pin-top-actions">
+        <h2 id="run-modal-title">Trigger GitHub Actions</h2>
+        <button class="btn ghost sm" type="button" data-close-modal="run-modal">Close</button>
+      </div>
+      <p style="color:var(--muted);font-size:0.9rem;margin:6px 0 12px">
+        Simulate or trigger <code class="mono">deploy.yml</code> (main) or <code class="mono">ci.yml</code> (PR), including broken-commit auto-rollback tests.
+      </p>
+      <form id="run-workflow-form">
+        <label class="fld" for="wf-type">Workflow</label>
+        <select class="f" id="wf-type">
+          <option value="deploy.yml">deploy.yml (Test → Buildx → ECR Push → SSM Deploy → /health)</option>
+          <option value="ci.yml">ci.yml (PR Gate: Ruff + Pytest)</option>
+        </select>
+        <label class="fld" for="wf-branch">Branch</label>
+        <input class="f" id="wf-branch" value="main" required>
+        <label class="fld" for="wf-msg">Commit message</label>
+        <input class="f" id="wf-msg" value="feat: tune ML risk threshold and cache layers" required>
+        <label class="fld" for="wf-author">Author</label>
+        <input class="f" id="wf-author" value="maintainer" required>
+        <label class="fld" for="wf-sim">Outcome simulation</label>
+        <select class="f" id="wf-sim">
+          <option value="none">Normal execution (passes gates)</option>
+          <option value="healthcheck">Broken /health probe (triggers auto-rollback)</option>
+          <option value="test">Failing pytest/ruff gate (stops at test stage)</option>
+        </select>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+          <button class="btn ghost" type="button" data-close-modal="run-modal">Cancel</button>
+          <button class="btn" type="submit">Dispatch workflow</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rollback Modal -->
+  <div class="modal-backdrop" id="rollback-modal" role="dialog" aria-modal="true" aria-labelledby="rb-modal-title">
+    <div class="modal">
+      <div class="pin-top-actions">
+        <h2 id="rb-modal-title">Manual EC2 Rollback</h2>
+        <button class="btn ghost sm" type="button" data-close-modal="rollback-modal">Close</button>
+      </div>
+      <p style="color:var(--muted);font-size:0.9rem;margin:6px 0 12px">
+        Executes <code class="mono">scripts/rollback.sh</code> via AWS SSM to redeploy a previous SHA tag and verify <code class="mono">/health</code>.
+      </p>
+      <form id="rollback-form">
+        <label class="fld" for="rb-tag">Target ECR Tag</label>
+        <select class="f" id="rb-tag"></select>
+        <label class="fld" for="rb-reason">Rollback reason</label>
+        <input class="f" id="rb-reason" value="Manual rollback requested from Shipyard" required>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+          <button class="btn ghost" type="button" data-close-modal="rollback-modal">Cancel</button>
+          <button class="btn" type="submit">Execute rollback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
